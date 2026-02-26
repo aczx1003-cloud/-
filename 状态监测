@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AList 状态监控</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(135deg, #0f0f13, #1a1c23);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #fff;
+}
+
+.card {
+  background: #1e1f29;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  padding: 40px 30px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.title {
+  font-size: 24px;
+  margin-bottom: 10px;
+  color: #f0f0f0;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #9ca3b6;
+  margin-bottom: 30px;
+}
+
+.status {
+  padding: 16px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
+}
+
+.status-online {
+  background: rgba(36, 191, 104, 0.15);
+  color: #24bf68;
+  border: 1px solid #24bf68;
+}
+
+.status-offline {
+  background: rgba(240, 71, 71, 0.15);
+  color: #f04747;
+  border: 1px solid #f04747;
+}
+
+.status-checking {
+  background: rgba(66, 153, 225, 0.15);
+  color: #4299e1;
+  border: 1px solid #4299e1;
+}
+
+.info-group {
+  text-align: left;
+  margin-bottom: 28px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 14px;
+}
+
+.label {
+  color: #9ca3b6;
+}
+
+.value {
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: #4263eb;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: #3151ce;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+  <div class="title">AList 服务状态</div>
+  <div class="subtitle">实时监控 · 自动刷新</div>
+
+  <div id="status" class="status status-checking">正在检测服务状态...</div>
+
+  <div class="info-group">
+    <div class="info-item">
+      <span class="label">HTTP 地址</span>
+      <span class="value">alistwe.hppro1.hpnu.cn</span>
+    </div>
+    <div class="info-item">
+      <span class="label">TCP 地址</span>
+      <span class="value">hppro1.hpnu.cn:14560</span>
+    </div>
+  </div>
+
+  <a href="http://alistwe.hppro1.hpnu.cn" target="_blank" class="btn">
+    进入 AList 网盘
+  </a>
+</div>
+
+<script>
+const url = "http://alistwe.hppro1.hpnu.cn";
+const statusEl = document.getElementById("status");
+
+async function check() {
+  statusEl.className = "status status-checking";
+  statusEl.innerText = "正在检测服务状态...";
+
+  try {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 5000);
+    await fetch(url, { mode: "no-cors", signal: controller.signal });
+    statusEl.className = "status status-online";
+    statusEl.innerText = "✅ 服务正常 · 在线运行";
+  } catch (e) {
+    statusEl.className = "status status-offline";
+    statusEl.innerText = "❌ 连接失败 · 服务离线";
+  }
+}
+
+check();
+setInterval(check, 10000);
+</script>
+</body>
+</html>
